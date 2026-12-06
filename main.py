@@ -46,6 +46,13 @@ def validate_entry(entry: str) -> str:
     assert "\n" not in entry, "entry must be a single line"
     assert entry == entry.strip(), "entry has leading or trailing whitespace"
     assert "  " not in entry, "entry has a double space"
+    # The sealed scorer reads /output/entry.txt as UTF-8 text: reject any
+    # control character other than the ones a single line can never hold,
+    # so a stray byte can never turn a valid line into an invalid entry.
+    assert all(ord(ch) >= 0x20 or ch in "\t" for ch in entry), (
+        "entry holds a control character"
+    )
+    assert entry.encode("utf-8").decode("utf-8") == entry, "entry is not UTF-8"
     assert entry.startswith("Thank you for your message."), (
         "entry must open with the flat corporate courtesy"
     )
